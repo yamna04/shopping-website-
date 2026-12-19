@@ -1,115 +1,100 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | SHOPOHOLICS</title>
+    <title>Owner Dashboard | SHOPOHOLICS</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="announcement">
-        SHOPOHOLICS - STORE OWNER DASHBOARD
-    </div>
+<div class="announcement">SHOPOHOLICS — STORE OWNER DASHBOARD</div>
 
-    <header>
-        <h1>SHOPOHOLICS.</h1>
-        <p>Business Owner Dashboard</p>
-    </header>
+<header>
+    <h1>SHOPOHOLICS<span>.</span></h1>
+    <p>Manage Your Online Store</p>
+</header>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="index.html#shop">Shop</a>
-        <a href="cart.html">Cart</a>
-        <a href="admin.html">Dashboard</a>
-    </nav>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#shop">Shop</a>
+    <a href="cart.html">Cart 🛒 <span class="nav-count">0</span></a>
+    <a href="admin.html">Dashboard</a>
+</nav>
 
-    <section class="admin-section">
+<main class="section admin-page">
+    <h2>Owner Dashboard</h2>
 
-        <h2>Welcome, Store Owner!</h2>
-        <p>Manage your SHOPOHOLICS online store.</p>
-
-        <!-- Dashboard Overview -->
-        <h2>Store Overview</h2>
-
-        <div class="admin-stats">
-
-            <div class="admin-stat-card">
-                <h3>Total Products</h3>
-                <p id="total-products">0</p>
-            </div>
-
-            <div class="admin-stat-card">
-                <h3>Total Orders</h3>
-                <p id="total-orders">0</p>
-            </div>
-
-            <div class="admin-stat-card">
-                <h3>Store Inventory Value</h3>
-                <p id="store-value">Rs. 0</p>
-            </div>
-
-        </div>
-
-        <!-- Product Management -->
-        <h2>Manage Products</h2>
-        <p>Add new products or update your existing products.</p>
+    <section class="admin-panel">
+        <h3 id="form-heading">Add New Product</h3>
 
         <form id="product-form">
-
             <input type="hidden" id="edit-id">
 
             <label for="product-name">Product Name</label>
-            <input type="text" id="product-name"
-                   placeholder="Product name" required>
+            <input type="text" id="product-name" placeholder="Enter product name" required>
 
-            <label for="product-price">Product Price</label>
-            <input type="number" id="product-price"
-                   placeholder="Price in Rs." min="1" required>
+            <label for="product-description">Product Description</label>
+            <textarea id="product-description" rows="5"
+                placeholder="Write product details and features..." required></textarea>
 
-            <label for="product-category">Category</label>
+            <label for="product-price">Product Price (Rs.)</label>
+            <input type="number" id="product-price" min="1"
+                placeholder="Enter price" required>
+
+            <label for="product-category">Product Category</label>
             <select id="product-category" required>
                 <option value="">Select Category</option>
-                <option value="Clothing">Clothing</option>
-                <option value="Shoes">Shoes</option>
-                <option value="Bags">Bags</option>
-                <option value="Accessories">Accessories</option>
-                <option value="Electronics">Electronics</option>
+                <option>Clothing</option>
+                <option>Shoes</option>
+                <option>Bags</option>
+                <option>Accessories</option>
+                <option>Electronics</option>
             </select>
 
-            <label for="product-image">Product Image URL</label>
-            <input type="url" id="product-image"
-                   placeholder="Paste image URL" required>
+            <label for="product-image">Product Image URL (optional)</label>
+            <input type="url" id="product-image" placeholder="Paste image URL">
 
-            <button type="submit" id="save-button">
-                Add Product
-            </button>
-
-            <button type="button" id="cancel-edit" hidden>
-                Cancel Edit
-            </button>
-
+            <div class="form-actions">
+                <button type="submit" id="save-button" class="primary-button">
+                    Save Product
+                </button>
+                <button type="button" id="cancel-edit" class="secondary-button" hidden>
+                    Cancel Edit
+                </button>
+            </div>
         </form>
-
-        <h2>My Store Products</h2>
-        <div id="admin-products"></div>
-
-        <!-- Customer Orders -->
-        <h2>Customer Orders</h2>
-        <p>Orders recorded in this browser will appear here.</p>
-
-        <div id="admin-orders"></div>
-
     </section>
 
-    <footer>
-        <h2>SHOPOHOLICS.</h2>
-        <p>Style • Quality • Happiness</p>
-        <p>© 2026 SHOPOHOLICS. All Rights Reserved.</p>
-    </footer>
+    <section class="admin-panel">
+        <h3>Manage Products</h3>
+        <div id="admin-products"></div>
+    </section>
 
-    <script src="script.js"></script>
+    <section class="admin-panel">
+        <h3>Customer Orders</h3>
+        <div id="admin-orders"></div>
+        <p class="small-note">
+            This section displays demo orders saved in this browser.
+            WhatsApp messages are not automatically imported.
+        </p>
+    </section>
 
+    <p class="notice">
+        Note: This is a front-end store. Product and cart data are stored
+        in the current browser. A backend and secure owner login are not
+        included in this version.
+    </p>
+</main>
+
+<footer>
+    <h2>SHOPOHOLICS<span>.</span></h2>
+    <p>Style • Quality • Happiness</p>
+    <p>© 2026 SHOPOHOLICS. All Rights Reserved.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
 </body>
 </html>
