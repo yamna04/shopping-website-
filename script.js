@@ -197,6 +197,62 @@ function renderProducts() {
     }
 
     filtered.forEach(product => {
+        const stock = Number(product.quantity ?? 0);
+        const available = stock > 0 &&
+            product.stockStatus !== "Out of Stock";
+
+        const card = document.createElement("div");
+        card.className = "product-card";
+
+        card.innerHTML = `
+            <img
+                src="${product.image || 'https://placehold.co/300x220?text=Product'}"
+                alt="${product.name}"
+                class="product-image"
+            >
+
+            <div class="product-content">
+                <p class="product-category">${product.category}</p>
+
+                <h3>${product.name}</h3>
+
+                <p class="product-price">
+                    Rs. ${Number(product.price).toLocaleString("en-PK")}
+                </p>
+
+                <p class="card-description">
+                    ${product.description || "No description available."}
+                </p>
+
+                <p class="stock-status">
+                    ${available ? "In Stock (" + stock + " available)" : "Out of Stock"}
+                </p>
+
+                <div class="card-actions">
+                    <button
+                        class="outline-button"
+                        onclick="window.location.href='product.html?id=${product.id}'"
+                    >
+                        View Details
+                    </button>
+
+                    <button
+                        class="primary-button"
+                        onclick="addToCart('${product.id}', 1)"
+                        ${available ? "" : "disabled"}
+                    >
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+
+    filtered.forEach(product => {
         const card = document.createElement("div");
         card.className = "product-box";
 
