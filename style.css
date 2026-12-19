@@ -572,3 +572,42 @@ footer h2 {
 .whatsapp-btn img {
     display: block;
 }
+
+/* ==================================
+   PRODUCT STOCK STATUS
+================================== */
+
+.stock-status {
+    display: inline-block;
+    margin: 10px 0;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #e4f7e9;
+    color: #187a35;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Out of stock appearance */
+.stock-status:has(+ button:disabled) {
+    background: #ffe5e5;
+    color: #c62828;
+}
+
+/* Disabled buttons */
+button:disabled {
+    background: #999 !important;
+    color: white !important;
+    cursor: not-allowed !important;
+    opacity: 0.7;
+}
+
+/* Product detail stock spacing */
+.detail-info .stock-status {
+    margin: 12px 0;
+}
+
+/* Admin product stock information */
+.admin-product-row .stock-status {
+    margin: 5px 0;
+}
