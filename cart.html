@@ -9,53 +9,107 @@
 </head>
 <body>
 
+    <!-- Announcement -->
     <div class="announcement">
-        Welcome to SHOPOHOLICS - Happy Shopping!
+        FREE DELIVERY ON ORDERS ABOVE RS. 5000
     </div>
 
+    <!-- Header -->
     <header>
-        <h1>SHOPOHOLICS</h1>
+        <h1>SHOPOHOLICS<span>.</span></h1>
         <p>Your Style, Your Choice</p>
     </header>
 
+    <!-- Navigation -->
     <nav>
         <a href="index.html">Home</a>
         <a href="index.html#categories">Categories</a>
-        <a href="index.html#products">Shop</a>
-        <a href="cart.html">Cart 🛒 <span id="nav-count">0</span></a>
+        <a href="index.html#shop">Shop</a>
+        <a href="cart.html">
+            Cart 🛒 <span class="nav-count">0</span>
+        </a>
         <a href="admin.html">Owner Admin</a>
     </nav>
 
-    <section class="cart-section">
+    <!-- Shopping Cart -->
+    <main class="section cart-section">
+
         <h2>My Shopping Cart</h2>
 
-        <div id="cart-items">
-            Your cart is empty.
+        <!-- Empty Cart Message -->
+        <div id="cart-empty" class="empty-state" hidden>
+            <h3>Your Cart Is Empty!</h3>
+            <p>You haven't added any products yet.</p>
+            <a href="index.html#shop" class="main-button">
+                Continue Shopping
+            </a>
         </div>
 
-        <h3>Total: Rs. <span id="cart-total">0</span></h3>
+        <!-- Cart Products -->
+        <div id="cart-items"></div>
 
-        <button class="clear-btn" onclick="clearCart()">
-            Clear Cart
-        </button>
+        <!-- Cart Summary -->
+        <div id="cart-summary" hidden>
 
-        <button class="whatsapp-btn" onclick="orderOnWhatsApp()">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-         alt="WhatsApp"
-         width="22"
-         height="22">
-    Order on WhatsApp
-</button>
+            <div class="cart-summary-details">
 
-        <br><br>
-        <a href="index.html#products">Continue Shopping</a>
-    </section>
+                <h3>
+                    Total Products:
+                    <span id="cart-quantity">0</span>
+                </h3>
 
+                <h2>
+                    Grand Total:
+                    <span id="cart-total">Rs. 0</span>
+                </h2>
+
+            </div>
+
+            <!-- Cart Buttons -->
+            <div class="cart-actions">
+
+                <button
+                    type="button"
+                    id="clear-cart"
+                    class="clear-btn"
+                >
+                    Clear Cart
+                </button>
+
+                <button
+                    type="button"
+                    id="whatsapp-order"
+                    class="whatsapp-btn"
+                >
+                    <img
+                        src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
+                        alt="WhatsApp"
+                        width="22"
+                        height="22"
+                    >
+                    Order on WhatsApp
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="continue-shopping">
+            <a href="index.html#shop">
+                ← Continue Shopping
+            </a>
+        </p>
+
+    </main>
+
+    <!-- Footer -->
     <footer>
+        <h2>SHOPOHOLICS<span>.</span></h2>
+        <p>Style • Quality • Happiness</p>
         <p>© 2026 SHOPOHOLICS. All Rights Reserved.</p>
     </footer>
 
     <script src="script.js"></script>
+
 </body>
 </html>
-
