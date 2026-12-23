@@ -1,4 +1,12 @@
-
+import {
+    db,
+    collection,
+    getDocs,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc
+} from "./firebase.js";
 /* ==========================================
    SHOPOHOLICS - COMPLETE JAVASCRIPT
 ========================================== */
