@@ -98,7 +98,7 @@ function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
-let products = loadData(PRODUCT_KEY, null);
+let selectedCategory = "All";
 
 if (!Array.isArray(products) || products.length === 0) {
     products = defaultProducts.map(product => ({ ...product }));
