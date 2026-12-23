@@ -22,16 +22,16 @@
     <a href="index.html">Home</a>
     <a href="index.html#shop">Shop</a>
     <a href="cart.html">Cart 🛒 <span class="nav-count">0</span></a>
-    <a href="admin.html">Dashboard</a>
+    <button type="button" id="logout-button" class="secondary-button">
+        Logout
+    </button>
 </nav>
 
-<main class="section admin-page">
+<main class="section admin-page" id="dashboard-content" hidden>
 
     <h2>Owner Dashboard</h2>
 
-    <!-- ADD / EDIT PRODUCT FORM -->
     <section class="admin-panel">
-
         <h3 id="form-heading">Add New Product</h3>
 
         <form id="product-form">
@@ -39,39 +39,21 @@
             <input type="hidden" id="edit-id">
 
             <label for="product-name">Product Name</label>
-            <input
-                type="text"
-                id="product-name"
-                placeholder="Enter product name"
-                required
-            >
+            <input type="text" id="product-name"
+                   placeholder="Enter product name" required>
 
             <label for="product-description">Product Description</label>
-            <textarea
-                id="product-description"
-                rows="5"
-                placeholder="Write product details and features..."
-                required
-            ></textarea>
+            <textarea id="product-description" rows="5"
+                      placeholder="Write product details and features..."
+                      required></textarea>
 
             <label for="product-price">Product Price (Rs.)</label>
-            <input
-                type="number"
-                id="product-price"
-                min="1"
-                placeholder="Enter price"
-                required
-            >
+            <input type="number" id="product-price" min="1"
+                   placeholder="Enter price" required>
 
             <label for="product-quantity">Product Quantity</label>
-            <input
-                type="number"
-                id="product-quantity"
-                min="0"
-                value="10"
-                placeholder="Enter available quantity"
-                required
-            >
+            <input type="number" id="product-quantity" min="0"
+                   value="10" required>
 
             <label for="product-stock">Stock Status</label>
             <select id="product-stock" required>
@@ -90,77 +72,81 @@
             </select>
 
             <label for="product-image">Product Image URL (optional)</label>
-            <input
-                type="url"
-                id="product-image"
-                placeholder="Paste image URL"
-            >
+            <input type="url" id="product-image"
+                   placeholder="Paste image URL">
 
             <div class="form-actions">
-
-                <button
-                    type="submit"
-                    id="save-button"
-                    class="primary-button"
-                >
+                <button type="submit" id="save-button"
+                        class="primary-button">
                     Save Product
                 </button>
 
-                <button
-                    type="button"
-                    id="cancel-edit"
-                    class="secondary-button"
-                    hidden
-                >
+                <button type="button" id="cancel-edit"
+                        class="secondary-button" hidden>
                     Cancel Edit
                 </button>
-
             </div>
-
         </form>
-
     </section>
 
-    <!-- MANAGE PRODUCTS -->
     <section class="admin-panel">
-
         <h3>Manage Products</h3>
-
         <div id="admin-products"></div>
-
     </section>
 
-    <!-- CUSTOMER ORDERS -->
     <section class="admin-panel">
-
         <h3>Customer Orders</h3>
-
         <div id="admin-orders"></div>
 
         <p class="small-note">
-            This section displays demo orders saved in this browser.
+            This section currently displays demo orders saved in this browser.
             WhatsApp messages are not automatically imported.
         </p>
-
     </section>
-
-    <p class="notice">
-        Note: This is a front-end store. Product and cart data are stored
-        in the current browser. A backend and secure owner login are not
-        included in this version.
-    </p>
 
 </main>
 
+<p id="auth-message" class="section" style="text-align:center;">
+    Checking owner login...
+</p>
+
 <footer>
-
     <h2>SHOPOHOLICS<span>.</span></h2>
-
     <p>Style • Quality • Happiness</p>
-
     <p>© 2026 SHOPOHOLICS. All Rights Reserved.</p>
-
 </footer>
+
+<script type="module">
+    import {
+        auth,
+        signOut,
+        onAuthStateChanged
+    } from "./firebase.js";
+
+    const dashboard = document.getElementById("dashboard-content");
+    const message = document.getElementById("auth-message");
+    const logoutButton = document.getElementById("logout-button");
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            message.hidden = true;
+            dashboard.hidden = false;
+            logoutButton.hidden = false;
+        } else {
+            window.location.replace("login.html");
+        }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+            window.location.replace("login.html");
+        } catch (error) {
+            message.hidden = false;
+            message.textContent = "Could not log out. Please try again.";
+        }
+    });
+</script>
 
 <script src="script.js"></script>
 
