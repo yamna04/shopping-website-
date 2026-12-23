@@ -127,15 +127,18 @@
     const message = document.getElementById("auth-message");
     const logoutButton = document.getElementById("logout-button");
 
-    onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
+    if (user && user.uid === "DCw8l1TYd5bmepVKRjvV9yWMq") {
+        message.hidden = true;
+        dashboard.hidden = false;
+        logoutButton.hidden = false;
+    } else {
         if (user) {
-            message.hidden = true;
-            dashboard.hidden = false;
-            logoutButton.hidden = false;
-        } else {
-            window.location.replace("login.html");
+            await signOut(auth);
         }
-    });
+        window.location.replace("login.html");
+    }
+});
 
     logoutButton.addEventListener("click", async () => {
         try {
