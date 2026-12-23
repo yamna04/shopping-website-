@@ -1,3 +1,4 @@
+
 import {
     db,
     collection,
@@ -7,83 +8,30 @@ import {
     deleteDoc,
     doc
 } from "./firebase.js";
+
 /* ==========================================
-   SHOPOHOLICS - COMPLETE JAVASCRIPT
+   SHOPOHOLICS - FIREBASE JAVASCRIPT
 ========================================== */
 
-// Add your business WhatsApp number here later.
-// Pakistan format: 923001234567
 const WHATSAPP_NUMBER = "";
 
-// Local storage keys
-const PRODUCT_KEY = "shopoholics-products";
 const CART_KEY = "shopoholics-cart";
 const ORDER_KEY = "shopoholics-orders";
 
-// ==========================================
-// DEFAULT PRODUCTS
-// ==========================================
+const DEFAULT_IMAGE =
+    "https://placehold.co/300x220?text=Product";
 
-const defaultProducts = [
-    {
-        id: 1,
-        name: "Fashion Dress",
-        description: "A stylish and comfortable fashion dress for everyday wear and special occasions.",
-        price: 2500,
-        quantity: 10,
-        category: "Clothing",
-        image: "https://placehold.co/300x220?text=Dress"
-    },
-    {
-        id: 2,
-        name: "Stylish Shoes",
-        description: "Comfortable and fashionable shoes suitable for everyday use.",
-        price: 3500,
-        quantity: 10,
-        category: "Shoes",
-        image: "https://placehold.co/300x220?text=Shoes"
-    },
-    {
-        id: 3,
-        name: "Beautiful Handbag",
-        description: "A beautiful handbag for carrying your everyday essentials.",
-        price: 2000,
-        quantity: 10,
-        category: "Bags",
-        image: "https://placehold.co/300x220?text=Handbag"
-    },
-    {
-        id: 4,
-        name: "Luxury Watch",
-        description: "A stylish watch that adds a finishing touch to your outfit.",
-        price: 1800,
-        quantity: 10,
-        category: "Accessories",
-        image: "https://placehold.co/300x220?text=Watch"
-    },
-    {
-        id: 5,
-        name: "Jewellery Set",
-        description: "A lovely jewellery set for parties and special occasions.",
-        price: 1500,
-        quantity: 10,
-        category: "Accessories",
-        image: "https://placehold.co/300x220?text=Jewellery"
-    },
-    {
-        id: 6,
-        name: "Headphones",
-        description: "Everyday headphones for music, videos and entertainment.",
-        price: 2200,
-        quantity: 10,
-        category: "Electronics",
-        image: "https://placehold.co/300x220?text=Headphones"
-    }
-];
+let products = [];
+let cart = loadData(CART_KEY, []);
+let orders = loadData(ORDER_KEY, []);
+let selectedCategory = "All";
 
-// ==========================================
-// LOCAL STORAGE
-// ==========================================
+if (!Array.isArray(cart)) cart = [];
+if (!Array.isArray(orders)) orders = [];
+
+/* ==========================================
+   LOCAL STORAGE HELPERS
+========================================== */
 
 function loadData(key, fallback) {
     try {
@@ -98,55 +46,12 @@ function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
-let selectedCategory = "All";
-
-if (!Array.isArray(products) || products.length === 0) {
-    products = defaultProducts.map(product => ({ ...product }));
-} else {
-    products = products.map(product => ({
-        ...product,
-        quantity: Math.max(0, Number(product.quantity ?? 10)),
-        description: product.description || "",
-        image: product.image || "https://placehold.co/300x220?text=Product"
-    }));
-}
-
-saveData(PRODUCT_KEY, products);
-
-let cart = loadData(CART_KEY, []);
-if (!Array.isArray(cart)) cart = [];
-
-let orders = loadData(ORDER_KEY, []);
-if (!Array.isArray(orders)) orders = [];
-
-let selectedCategory = "All";
-
-// ==========================================
-// HELPER FUNCTIONS
-// ==========================================
+/* ==========================================
+   GENERAL HELPERS
+========================================== */
 
 function formatPrice(price) {
     return Number(price || 0).toLocaleString("en-PK");
-}
-
-function getProduct(id) {
-    return products.find(product =>
-        String(product.id) === String(id)
-    );
-}
-
-function getStock(product) {
-    return Math.max(0, Number(product.quantity) || 0);
-}
-
-function getCartQuantity(id) {
-    return cart.filter(item =>
-        String(item.id) === String(id)
-    ).length;
-}
-
-function getStockStatus(product) {
-    return getStock(product) > 0 ? "In Stock" : "Out of Stock";
 }
 
 function escapeHTML(value) {
@@ -159,14 +64,123 @@ function escapeHTML(value) {
     })[character]);
 }
 
+function getProduct(id) {
+    return products.find(product =>
+        String(product.id) === String(id)
+    );
+}
+
+function getStock(product) {
+    return Math.max(0, Number(product.quantity) || 0);
+}
+
+function getStockStatus(product) {
+    return getStock(product) > 0 ? "In Stock" : "Out of Stock";
+}
+
 function getImage(product) {
-    return product.image ||
-        "https://placehold.co/300x220?text=Product";
+    return product.image || DEFAULT_IMAGE;
+}
+
+function getCartQuantity(id) {
+    return cart.filter(item =>
+        String(item.id) === String(id)
+    ).length;
+}
+
+/* ==========================================
+   FIREBASE - LOAD PRODUCTS
+========================================== */
+
+async function loadProductsFromFirebase() {
+    const message = document.getElementById("product-list");
+
+    try {
+        const snapshot = await getDocs(
+            collection(db, "products")
+        );
+
+        products = snapshot.docs.map(item => {
+            const data = item.data();
+
+            return {
+                id: item.id,
+                name: data.name || "",
+                description: data.description || "",
+                price: Number(data.price) || 0,
+                quantity: Math.max(
+                    0,
+                    Number(data.quantity ?? 0)
+                ),
+                category: data.category || "",
+                image: data.image || DEFAULT_IMAGE
+            };
+        });
+
+        refreshWebsite();
+
+    } catch (error) {
+        console.error("Firebase product loading error:", error);
+
+        if (message) {
+            message.textContent =
+                "Unable to load products. Please refresh the page.";
+        }
+
+        const adminList = document.getElementById("admin-products");
+
+        if (adminList) {
+            adminList.textContent =
+                "Unable to load products from Firebase.";
+        }
+    }
+}
+
+
+// ==========================================
+// CART BUTTONS
+// ==========================================
+
+function setupCartButtons() {
+    const clearButton = document.getElementById("clear-cart");
+
+    if (clearButton) {
+        clearButton.addEventListener("click", clearCart);
+    }
+
+    const whatsappButton = document.getElementById("whatsapp-order");
+
+    if (whatsappButton) {
+        whatsappButton.addEventListener("click", orderOnWhatsApp);
+    }
 }
 
 // ==========================================
-// HOME PAGE - DISPLAY PRODUCTS
+// REFRESH WEBSITE
 // ==========================================
+
+function refreshWebsite() {
+    renderProducts();
+    renderProductDetails();
+    renderCart();
+    renderAdminProducts();
+    renderAdminOrders();
+}
+
+// ==========================================
+// START WEBSITE
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+    refreshWebsite();
+    setupFilters();
+    setupCartButtons();
+    setupAdmin();
+});
+
+/* ==========================================
+   HOME PAGE - DISPLAY PRODUCTS
+========================================== */
 
 function renderProducts() {
     const list = document.getElementById("product-list");
@@ -213,7 +227,6 @@ function renderProducts() {
             >
 
             <div class="product-content">
-
                 <p class="product-category">
                     ${escapeHTML(product.category)}
                 </p>
@@ -235,7 +248,6 @@ function renderProducts() {
                 </p>
 
                 <div class="card-actions">
-
                     <button type="button" class="outline-button view-details">
                         View Details
                     </button>
@@ -247,21 +259,23 @@ function renderProducts() {
                     >
                         Add to Cart
                     </button>
-
                 </div>
             </div>
         `;
 
-        card.querySelector(".view-details").addEventListener("click", () => {
-            window.location.href =
-                "product.html?id=" + encodeURIComponent(product.id);
-        });
+        card.querySelector(".view-details")
+            .addEventListener("click", () => {
+                window.location.href =
+                    "product.html?id=" + encodeURIComponent(product.id);
+            });
 
-        card.querySelector(".add-product").addEventListener("click", () => {
-            addToCart(product.id, 1);
-        });
+        card.querySelector(".add-product")
+            .addEventListener("click", () => {
+                addToCart(product.id, 1);
+            });
 
         const image = card.querySelector(".product-image");
+
         image.onerror = function () {
             this.onerror = null;
             this.src = "https://placehold.co/300x220?text=No+Image";
@@ -271,9 +285,9 @@ function renderProducts() {
     });
 }
 
-// ==========================================
-// PRODUCT DETAILS PAGE
-// ==========================================
+/* ==========================================
+   PRODUCT DETAILS PAGE
+========================================== */
 
 function renderProductDetails() {
     const container = document.getElementById("product-detail");
@@ -281,7 +295,6 @@ function renderProductDetails() {
 
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id");
-
     const product = getProduct(productId);
 
     if (!product) {
@@ -300,7 +313,6 @@ function renderProductDetails() {
         >
 
         <div class="detail-info">
-
             <p class="product-category">
                 ${escapeHTML(product.category)}
             </p>
@@ -320,9 +332,7 @@ function renderProductDetails() {
             </p>
 
             <div class="quantity-selection">
-                <label for="detail-quantity">
-                    Select Quantity:
-                </label>
+                <label for="detail-quantity">Select Quantity:</label>
 
                 <input
                     type="number"
@@ -335,7 +345,6 @@ function renderProductDetails() {
             </div>
 
             <div class="detail-actions">
-
                 <button
                     type="button"
                     id="detail-add-cart"
@@ -353,9 +362,7 @@ function renderProductDetails() {
                 >
                     Order on WhatsApp
                 </button>
-
             </div>
-
         </div>
     `;
 
@@ -384,13 +391,9 @@ function renderProductDetails() {
         .addEventListener("click", () => {
             const quantity = Number(quantityInput.value);
 
-            if (!Number.isInteger(quantity) || quantity < 1) {
-                alert("Please enter a valid quantity.");
-                return;
-            }
-
-            if (quantity > getStock(product)) {
-                alert("Only " + getStock(product) + " items are available.");
+            if (!Number.isInteger(quantity) || quantity < 1 ||
+                quantity > getStock(product)) {
+                alert("Please enter a valid available quantity.");
                 return;
             }
 
@@ -398,9 +401,9 @@ function renderProductDetails() {
         });
 }
 
-// ==========================================
-// ADD PRODUCTS TO CART
-// ==========================================
+/* ==========================================
+   ADD PRODUCTS TO CART
+========================================== */
 
 function addToCart(id, quantity = 1) {
     const product = getProduct(id);
@@ -426,29 +429,25 @@ function addToCart(id, quantity = 1) {
     }
 
     if (alreadyInCart + quantity > availableStock) {
-        alert(
-            "Only " + (availableStock - alreadyInCart) +
-            " more item(s) can be added."
-        );
+        alert("Only " + (availableStock - alreadyInCart) +
+            " more item(s) can be added.");
         return;
     }
 
-    // Keep one cart entry per unit for compatibility.
     for (let i = 0; i < quantity; i++) {
         cart.push({ ...product });
     }
 
     saveData(CART_KEY, cart);
-
     renderCart();
     renderProducts();
 
     alert(quantity + " x " + product.name + " added to your cart!");
 }
 
-// ==========================================
-// CART PAGE
-// ==========================================
+/* ==========================================
+   CART PAGE
+========================================== */
 
 function renderCart() {
     const list = document.getElementById("cart-items");
@@ -479,13 +478,8 @@ function renderCart() {
     const emptyMessage = document.getElementById("cart-empty");
     const summary = document.getElementById("cart-summary");
 
-    if (emptyMessage) {
-        emptyMessage.hidden = entries.length > 0;
-    }
-
-    if (summary) {
-        summary.hidden = entries.length === 0;
-    }
+    if (emptyMessage) emptyMessage.hidden = entries.length > 0;
+    if (summary) summary.hidden = entries.length === 0;
 
     let total = 0;
     let totalQuantity = 0;
@@ -495,15 +489,12 @@ function renderCart() {
         const product = item.product;
         const quantity = item.quantity;
         const stock = getStock(product);
-
         const subtotal = Number(product.price) * quantity;
 
         total += subtotal;
         totalQuantity += quantity;
 
-        if (quantity > stock) {
-            hasStockProblem = true;
-        }
+        if (quantity > stock) hasStockProblem = true;
 
         const row = document.createElement("div");
         row.className = "cart-item";
@@ -516,11 +507,8 @@ function renderCart() {
             >
 
             <div class="cart-details">
-
                 <h3>${escapeHTML(product.name)}</h3>
-
                 <p>Unit Price: Rs. ${formatPrice(product.price)}</p>
-
                 <p>Available Stock: ${stock}</p>
 
                 <p class="cart-subtotal">
@@ -528,23 +516,15 @@ function renderCart() {
                 </p>
 
                 <div class="quantity-controls">
-
-                    <button
-                        type="button"
+                    <button type="button"
                         class="decrease-quantity"
-                        data-id="${escapeHTML(id)}"
-                        ${quantity <= 1 ? "disabled" : ""}
-                    >−</button>
+                        ${quantity <= 1 ? "disabled" : ""}>−</button>
 
                     <span>${quantity}</span>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         class="increase-quantity"
-                        data-id="${escapeHTML(id)}"
-                        ${quantity >= stock ? "disabled" : ""}
-                    >+</button>
-
+                        ${quantity >= stock ? "disabled" : ""}>+</button>
                 </div>
 
                 ${quantity > stock
@@ -552,11 +532,7 @@ function renderCart() {
                     : ""}
             </div>
 
-            <button
-                type="button"
-                class="remove-button"
-                data-id="${escapeHTML(id)}"
-            >
+            <button type="button" class="remove-button">
                 Remove
             </button>
         `;
@@ -569,19 +545,13 @@ function renderCart() {
         };
 
         row.querySelector(".increase-quantity")
-            .addEventListener("click", () => {
-                addToCart(id, 1);
-            });
+            .addEventListener("click", () => addToCart(id, 1));
 
         row.querySelector(".decrease-quantity")
-            .addEventListener("click", () => {
-                removeOneFromCart(id);
-            });
+            .addEventListener("click", () => removeOneFromCart(id));
 
         row.querySelector(".remove-button")
-            .addEventListener("click", () => {
-                removeProductFromCart(id);
-            });
+            .addEventListener("click", () => removeProductFromCart(id));
 
         list.appendChild(row);
     });
@@ -589,25 +559,15 @@ function renderCart() {
     const totalElement = document.getElementById("cart-total");
     const quantityElement = document.getElementById("cart-quantity");
 
-    if (totalElement) {
-        totalElement.textContent = formatPrice(total);
-    }
-
-    if (quantityElement) {
-        quantityElement.textContent = totalQuantity;
-    }
+    if (totalElement) totalElement.textContent = formatPrice(total);
+    if (quantityElement) quantityElement.textContent = totalQuantity;
 
     const orderButton = document.getElementById("whatsapp-order");
 
     if (orderButton) {
-        orderButton.disabled =
-            cart.length === 0 || hasStockProblem;
+        orderButton.disabled = cart.length === 0 || hasStockProblem;
     }
 }
-
-// ==========================================
-// CART QUANTITY CONTROLS
-// ==========================================
 
 function removeOneFromCart(id) {
     const index = cart.findIndex(item =>
@@ -628,14 +588,13 @@ function removeProductFromCart(id) {
     );
 
     saveData(CART_KEY, cart);
-
     renderCart();
     renderProducts();
 }
 
-// ==========================================
-// CART COUNT
-// ==========================================
+/* ==========================================
+   CART COUNT AND CLEAR CART
+========================================== */
 
 function updateCartCount() {
     document.querySelectorAll(".nav-count").forEach(element => {
@@ -649,30 +608,23 @@ function updateCartCount() {
     if (cartCount) cartCount.textContent = cart.length;
 }
 
-// ==========================================
-// CLEAR CART
-// ==========================================
-
 function clearCart() {
     if (cart.length === 0) {
         alert("Your cart is already empty!");
         return;
     }
 
-    if (!confirm("Are you sure you want to clear your cart?")) {
-        return;
-    }
+    if (!confirm("Are you sure you want to clear your cart?")) return;
 
     cart = [];
     saveData(CART_KEY, cart);
-
     renderCart();
     renderProducts();
 }
 
-// ==========================================
-// WHATSAPP ORDER
-// ==========================================
+/* ==========================================
+   WHATSAPP ORDERS
+========================================== */
 
 function orderOnWhatsApp() {
     if (cart.length === 0) {
@@ -681,10 +633,7 @@ function orderOnWhatsApp() {
     }
 
     if (!WHATSAPP_NUMBER) {
-        alert(
-            "WhatsApp ordering is not connected yet. " +
-            "Add your business number in script.js."
-        );
+        alert("WhatsApp ordering is not connected yet. Add your business number in script.js.");
         return;
     }
 
@@ -702,7 +651,7 @@ function orderOnWhatsApp() {
 
         if (!groupedItems[key]) {
             groupedItems[key] = {
-                product: product,
+                product,
                 quantity: 0
             };
         }
@@ -711,58 +660,44 @@ function orderOnWhatsApp() {
     }
 
     let total = 0;
-
-    let message =
-        "Hello SHOPOHOLICS!\n" +
-        "I would like to place an order.\n\n";
+    let message = "Hello SHOPOHOLICS!\nI would like to place an order.\n\n";
 
     for (const item of Object.values(groupedItems)) {
         const product = item.product;
 
         if (item.quantity > getStock(product)) {
-            alert(
-                "Only " + getStock(product) +
-                " units of " + product.name + " are available."
-            );
+            alert("Only " + getStock(product) +
+                " units of " + product.name + " are available.");
             return;
         }
 
         const subtotal = Number(product.price) * item.quantity;
         total += subtotal;
 
-        message +=
-            product.name +
-            " x " + item.quantity +
+        message += product.name + " x " + item.quantity +
             " = Rs. " + formatPrice(subtotal) + "\n";
     }
 
-    message +=
-        "\nTotal Amount: Rs. " + formatPrice(total) +
+    message += "\nTotal Amount: Rs. " + formatPrice(total) +
         "\n\nPlease confirm my order. Thank you!";
 
-    const whatsappURL =
-        "https://wa.me/" +
-        WHATSAPP_NUMBER +
-        "?text=" +
-        encodeURIComponent(message);
-
-    window.open(whatsappURL, "_blank");
+    window.open(
+        "https://wa.me/" + WHATSAPP_NUMBER +
+        "?text=" + encodeURIComponent(message),
+        "_blank"
+    );
 }
 
 function orderSingleProductOnWhatsApp(product, quantity) {
     if (!WHATSAPP_NUMBER) {
-        alert(
-            "WhatsApp ordering is not connected yet. " +
-            "Add your business number in script.js."
-        );
+        alert("WhatsApp ordering is not connected yet. Add your business number in script.js.");
         return;
     }
 
     const total = Number(product.price) * quantity;
 
     const message =
-        "Hello SHOPOHOLICS!\n" +
-        "I want to order:\n\n" +
+        "Hello SHOPOHOLICS!\nI want to order:\n\n" +
         product.name + "\n" +
         "Quantity: " + quantity + "\n" +
         "Total: Rs. " + formatPrice(total) +
@@ -775,9 +710,9 @@ function orderSingleProductOnWhatsApp(product, quantity) {
     );
 }
 
-// ==========================================
-// ADMIN - ADD AND EDIT PRODUCTS
-// ==========================================
+/* ==========================================
+   ADMIN - ADD AND EDIT PRODUCTS
+========================================== */
 
 function setupAdmin() {
     const form = document.getElementById("product-form");
@@ -801,33 +736,21 @@ function setupAdmin() {
         });
     }
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         const id = document.getElementById("edit-id").value;
         const name = document.getElementById("product-name").value.trim();
-        const description =
-            document.getElementById("product-description").value.trim();
-        const price =
-            Number(document.getElementById("product-price").value);
-        const quantity =
-            Number(document.getElementById("product-quantity").value);
-        const stockStatus =
-            document.getElementById("product-stock").value;
-        const category =
-            document.getElementById("product-category").value;
-        const image =
-            document.getElementById("product-image").value.trim();
+        const description = document.getElementById("product-description").value.trim();
+        const price = Number(document.getElementById("product-price").value);
+        const quantity = Number(document.getElementById("product-quantity").value);
+        const stockStatus = document.getElementById("product-stock").value;
+        const category = document.getElementById("product-category").value;
+        const image = document.getElementById("product-image").value.trim();
 
-        if (
-            !name ||
-            !description ||
-            !category ||
-            !Number.isFinite(price) ||
-            price <= 0 ||
-            !Number.isInteger(quantity) ||
-            quantity < 0
-        ) {
+        if (!name || !description || !category ||
+            !Number.isFinite(price) || price <= 0 ||
+            !Number.isInteger(quantity) || quantity < 0) {
             alert("Please enter valid product details and quantity.");
             return;
         }
@@ -839,41 +762,38 @@ function setupAdmin() {
 
         const oldProduct = id ? getProduct(id) : null;
 
-        const finalQuantity =
-            stockStatus === "Out of Stock" ? 0 : quantity;
-
         const newProduct = {
-            id: oldProduct ? oldProduct.id : Date.now(),
-            name: name,
-            description: description,
-            price: price,
-            quantity: finalQuantity,
-            category: category,
-            image: image || (
-                oldProduct
-                    ? oldProduct.image
-                    : "https://placehold.co/300x220?text=Product"
-            )
+            name,
+            description,
+            price,
+            quantity: stockStatus === "Out of Stock" ? 0 : quantity,
+            category,
+            image: image || (oldProduct ? oldProduct.image : "")
         };
 
-        if (oldProduct) {
-            products = products.map(product =>
-                String(product.id) === String(oldProduct.id)
-                    ? newProduct
-                    : product
-            );
-        } else {
-            products.push(newProduct);
+        const saveButton = document.getElementById("save-button");
+        if (saveButton) saveButton.disabled = true;
+
+        try {
+            if (oldProduct) {
+                await updateDoc(doc(db, "products", String(id)), newProduct);
+            } else {
+                await addDoc(collection(db, "products"), newProduct);
+            }
+
+            await loadProductsFromFirebase();
+            resetForm();
+
+            alert(oldProduct
+                ? "Product updated successfully!"
+                : "Product added successfully!");
+
+        } catch (error) {
+            console.error("Product save error:", error);
+            alert("Could not save product to Firebase. Please try again.");
+        } finally {
+            if (saveButton) saveButton.disabled = false;
         }
-
-        saveData(PRODUCT_KEY, products);
-
-        resetForm();
-        refreshWebsite();
-
-        alert(oldProduct
-            ? "Product updated successfully!"
-            : "Product added successfully!");
     });
 
     const cancel = document.getElementById("cancel-edit");
@@ -886,9 +806,9 @@ function setupAdmin() {
     renderAdminOrders();
 }
 
-// ==========================================
-// ADMIN - DISPLAY PRODUCTS
-// ==========================================
+/* ==========================================
+   ADMIN - DISPLAY PRODUCTS
+========================================== */
 
 function renderAdminProducts() {
     const list = document.getElementById("admin-products");
@@ -942,18 +862,14 @@ function renderAdminProducts() {
         edit.textContent = "Edit";
         edit.className = "secondary-button";
 
-        edit.addEventListener("click", () => {
-            editProduct(product.id);
-        });
+        edit.addEventListener("click", () => editProduct(product.id));
 
         const del = document.createElement("button");
         del.type = "button";
         del.textContent = "Delete";
         del.className = "danger-button";
 
-        del.addEventListener("click", () => {
-            deleteProduct(product.id);
-        });
+        del.addEventListener("click", () => deleteProduct(product.id));
 
         actions.append(edit, del);
         row.append(img, details, actions);
@@ -961,9 +877,9 @@ function renderAdminProducts() {
     });
 }
 
-// ==========================================
-// ADMIN - EDIT PRODUCT
-// ==========================================
+/* ==========================================
+   ADMIN - EDIT PRODUCT
+========================================== */
 
 function editProduct(id) {
     const product = getProduct(id);
@@ -988,34 +904,37 @@ function editProduct(id) {
     });
 }
 
-// ==========================================
-// ADMIN - DELETE PRODUCT
-// ==========================================
+/* ==========================================
+   ADMIN - DELETE PRODUCT
+========================================== */
 
-function deleteProduct(id) {
+async function deleteProduct(id) {
     if (!confirm("Are you sure you want to delete this product?")) {
         return;
     }
 
-    products = products.filter(product =>
-        String(product.id) !== String(id)
-    );
+    try {
+        await deleteDoc(doc(db, "products", String(id)));
 
-    cart = cart.filter(item =>
-        String(item.id) !== String(id)
-    );
+        cart = cart.filter(item =>
+            String(item.id) !== String(id)
+        );
 
-    saveData(PRODUCT_KEY, products);
-    saveData(CART_KEY, cart);
+        saveData(CART_KEY, cart);
 
-    refreshWebsite();
+        await loadProductsFromFirebase();
 
-    alert("Product deleted successfully!");
+        alert("Product deleted successfully!");
+
+    } catch (error) {
+        console.error("Product delete error:", error);
+        alert("Could not delete product from Firebase. Please try again.");
+    }
 }
 
-// ==========================================
-// ADMIN - RESET FORM
-// ==========================================
+/* ==========================================
+   ADMIN - RESET FORM
+========================================== */
 
 function resetForm() {
     const form = document.getElementById("product-form");
@@ -1031,9 +950,9 @@ function resetForm() {
     document.getElementById("cancel-edit").hidden = true;
 }
 
-// ==========================================
-// ADMIN - DISPLAY PREVIOUS DEMO ORDERS
-// ==========================================
+/* ==========================================
+   ADMIN - DISPLAY DEMO ORDERS
+========================================== */
 
 function renderAdminOrders() {
     const list = document.getElementById("admin-orders");
@@ -1078,9 +997,9 @@ function renderAdminOrders() {
     });
 }
 
-// ==========================================
-// SEARCH AND CATEGORY FILTERS
-// ==========================================
+/* ==========================================
+   SEARCH AND CATEGORY FILTERS
+========================================== */
 
 function setupFilters() {
     const search = document.getElementById("search");
@@ -1107,9 +1026,9 @@ function setupFilters() {
     });
 }
 
-// ==========================================
-// CART BUTTONS
-// ==========================================
+/* ==========================================
+   CART BUTTONS
+========================================== */
 
 function setupCartButtons() {
     const clearButton = document.getElementById("clear-cart");
@@ -1125,9 +1044,9 @@ function setupCartButtons() {
     }
 }
 
-// ==========================================
-// REFRESH WEBSITE
-// ==========================================
+/* ==========================================
+   REFRESH WEBSITE
+========================================== */
 
 function refreshWebsite() {
     renderProducts();
@@ -1137,13 +1056,15 @@ function refreshWebsite() {
     renderAdminOrders();
 }
 
-// ==========================================
-// START WEBSITE
-// ==========================================
+/* ==========================================
+   START WEBSITE
+========================================== */
 
-document.addEventListener("DOMContentLoaded", function () {
-    refreshWebsite();
+document.addEventListener("DOMContentLoaded", async function () {
     setupFilters();
     setupCartButtons();
+
+    await loadProductsFromFirebase();
+
     setupAdmin();
 });
