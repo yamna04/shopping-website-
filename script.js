@@ -137,23 +137,8 @@ async function loadProductsFromFirebase() {
 }
 
 
-// ==========================================
-// CART BUTTONS
-// ==========================================
 
-function setupCartButtons() {
-    const clearButton = document.getElementById("clear-cart");
 
-    if (clearButton) {
-        clearButton.addEventListener("click", clearCart);
-    }
-
-    const whatsappButton = document.getElementById("whatsapp-order");
-
-    if (whatsappButton) {
-        whatsappButton.addEventListener("click", orderOnWhatsApp);
-    }
-}
 
 // ==========================================
 // REFRESH WEBSITE
