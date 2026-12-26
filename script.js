@@ -140,28 +140,7 @@ async function loadProductsFromFirebase() {
 
 
 
-// ==========================================
-// REFRESH WEBSITE
-// ==========================================
 
-function refreshWebsite() {
-    renderProducts();
-    renderProductDetails();
-    renderCart();
-    renderAdminProducts();
-    renderAdminOrders();
-}
-
-// ==========================================
-// START WEBSITE
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", function () {
-    refreshWebsite();
-    setupFilters();
-    setupCartButtons();
-    setupAdmin();
-});
 
 /* ==========================================
    HOME PAGE - DISPLAY PRODUCTS
